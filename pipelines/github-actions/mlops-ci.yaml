@@ -1,0 +1,47 @@
+name: mlops-platform-ci
+
+on:
+  push:
+    branches:
+      - main
+      - release/*
+  pull_request:
+
+env:
+  TERRAFORM_VERSION: 1.6.6
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v2
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+      - name: Terraform Init
+        working-directory: infrastructure/terraform
+        run: terraform init -backend=false
+      - name: Terraform Validate
+        working-directory: infrastructure/terraform
+        run: terraform validate
+      - name: Policy Gate
+        run: opa eval --fail-defined --data policies --input policies/github.json "data.cicd.allow"
+      - name: Static Analysis
+        run: |
+          pip install -r requirements-ci.txt
+          python scripts/scan_pipeline_configs.py
+
+  promote:
+    needs: validate
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: production
+      url: https://platform.example.com
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Smoke Tests
+        run: ./scripts/run_smoke_tests.sh
+      - name: Trigger Argo Sync
+        run: ./scripts/trigger_argo_sync.sh

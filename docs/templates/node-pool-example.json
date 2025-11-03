@@ -1,0 +1,14 @@
+{
+  "subnet_ids": ["subnet-123", "subnet-456"],
+  "general": {
+    "subnet_ids": ["subnet-123", "subnet-456"],
+    "labels": {"workload": "general"}
+  },
+  "gpu": {
+    "subnet_ids": ["subnet-789"],
+    "labels": {"workload": "gpu"},
+    "taints": [
+      {"key": "workload", "value": "gpu", "effect": "NO_SCHEDULE"}
+    ]
+  }
+}

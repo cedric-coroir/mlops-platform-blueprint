@@ -1,0 +1,7 @@
+{
+  "pipeline": "mlops-platform-ci",
+  "environment": "production",
+  "change_window": "open",
+  "change_type": "infrastructure",
+  "approvals": 2
+}

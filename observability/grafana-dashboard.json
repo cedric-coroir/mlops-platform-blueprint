@@ -1,0 +1,26 @@
+{
+  "title": "MLOps Platform Overview",
+  "panels": [
+    {
+      "type": "graph",
+      "title": "Model Inference Latency (p95)",
+      "targets": [{"expr": "histogram_quantile(0.95, sum(rate(model_latency_bucket[5m])) by (le))"}]
+    },
+    {
+      "type": "stat",
+      "title": "Deployment Success Rate",
+      "targets": [{"expr": "sum(rate(argo_deployments_success_total[1h])) / sum(rate(argo_deployments_total[1h]))"}]
+    },
+    {
+      "type": "graph",
+      "title": "Feature Freshness (minutes)",
+      "targets": [{"expr": "avg(feature_last_update_minutes)"}]
+    },
+    {
+      "type": "stat",
+      "title": "GPU Spend vs Budget",
+      "targets": [{"expr": "sum(finops_gpu_spend{env=\"prod\"}) / sum(finops_gpu_budget{env=\"prod\"})"}],
+      "thresholds": "0.9,1.0"
+    }
+  ]
+}

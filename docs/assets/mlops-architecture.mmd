@@ -1,0 +1,36 @@
+graph TD
+    subgraph Data
+        A[Raw Sources]
+        B[Streaming Events]
+    end
+    subgraph Platform
+        C[Ingestion Services]
+        D[Feature Store]
+        E[Model Registry]
+        F[Experiment Tracking]
+        G[Pipeline Orchestrator]
+    end
+    subgraph Delivery
+        H[CI/CD Gate]
+        I[KServe Serving]
+        J[Batch Scoring]
+    end
+    subgraph Governance
+        K[Policy Engine]
+        L[Observability Stack]
+        M[Audit Evidence]
+    end
+
+    A --> C
+    B --> C
+    C --> D
+    D --> F
+    F --> G
+    G --> H
+    H --> I
+    H --> J
+    I --> L
+    J --> L
+    L --> M
+    K --> H
+    K --> G
